@@ -1,0 +1,57 @@
+services:
+
+  webapp:
+    build: ./webapp
+    container_name: webapp
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: bd_web
+      DB_NAME: ${POSTGRES_WEB_DB}
+      DB_USER: ${POSTGRES_WEB_USER}
+      DB_PASSWORD: ${POSTGRES_WEB_PASSWORD}
+      API_URL: http://api:8000
+      SECRET_KEY: ${SECRET_KEY}
+    depends_on:
+      - bd_web
+      - api
+
+  api:
+    build: ./api
+    container_name: api
+    ports:
+      - "8000:8000"
+    environment:
+      POSTGRES_API_DB_HOST: bd_api
+      POSTGRES_API_DB_PORT: "5432"
+      POSTGRES_API_DB: ${POSTGRES_API_DB}
+      POSTGRES_API_USER: ${POSTGRES_API_USER}
+      POSTGRES_API_PASSWORD: ${POSTGRES_API_PASSWORD}
+    depends_on:
+      - bd_api
+
+  bd_web:
+    image: postgres:16
+    container_name: bd_web
+    environment:
+      POSTGRES_DB: ${POSTGRES_WEB_DB}
+      POSTGRES_USER: ${POSTGRES_WEB_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_WEB_PASSWORD}
+    volumes:
+      - web_data:/var/lib/postgresql/data
+      - ./database/bd_web/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  bd_api:
+    image: postgres:16
+    container_name: bd_api
+    environment:
+      POSTGRES_DB: ${POSTGRES_API_DB}
+      POSTGRES_USER: ${POSTGRES_API_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_API_PASSWORD}
+    volumes:
+      - api_data:/var/lib/postgresql/data
+      - ./database/bd_api/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+volumes:
+  web_data:
+  api_data:

@@ -1,0 +1,26 @@
+#variables de entorno y credenciales
+.env
+.env.*
+
+#python
+__pycache__/
+*.py[cod]
+*.pyo 
+*.pyd
+*.egg-info/
+venv/
+.venv/
+
+#entornos y herramientas
+.vscode/
+.idea/
+
+#archivos del sistema
+.DS_Store
+Thumbs.db
+
+#logs
+*.log
+
+#archivos temporales
+*.tmp

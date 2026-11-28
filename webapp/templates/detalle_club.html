@@ -1,0 +1,36 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ club.nombre }}</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-body">
+
+    <main class="catalog-container">
+        <article class="club-card">
+            <h1>{{ club.nombre }}</h1>
+
+            <h3>Descripción</h3>
+            <p>{{ club.descripcion or 'Sin descripción disponible.' }}</p>
+
+            <h3>Horario</h3>
+            <p>{{ club.horario or 'No especificado' }}</p>
+
+            <h3>Lugar de reunión</h3>
+            <p>{{ club.lugar or 'No especificado' }}</p>
+
+            <h3>Contacto</h3>
+            <p>{{ club.contacto or 'No especificado' }}</p>
+
+            <a href="{{ url_for('clubes') }}" class="auth-button">
+                Volver al catálogo
+            </a>
+        </article>
+    </main>
+
+</body>
+</html>

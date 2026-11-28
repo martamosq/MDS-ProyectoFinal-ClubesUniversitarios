@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear cuenta | Clubes Universitarios</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="auth-body">
+
+    <main class="auth-container">
+
+        <!-- Sección visual -->
+        <section class="auth-sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">CU</div>
+                <span>Clubes Universitarios</span>
+            </div>
+
+            <div class="sidebar-content">
+                <span class="eyebrow">COMUNIDAD UNIVERSITARIA</span>
+
+                <h1>Encuentra tu espacio.<br>
+                    Forma parte de algo más.</h1>
+
+                <p>
+                    Descubre nuevas oportunidades, comparte tus intereses
+                    y conecta con otros estudiantes a través de los clubes
+                    universitarios.
+                </p>
+
+                <div class="sidebar-decoration">
+                    <div class="decoration-circle circle-one"></div>
+                    <div class="decoration-circle circle-two"></div>
+                    <div class="decoration-circle circle-three"></div>
+                    <span>CRECE · CONECTA · PARTICIPA</span>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                Tu comunidad comienza aquí.
+            </div>
+
+        </section>
+
+
+        <!-- Formulario de registro -->
+        <section class="auth-form-section">
+
+            <div class="auth-form-wrapper">
+
+                <div class="mobile-brand">
+                    <div class="brand-icon">CU</div>
+                    <span>Clubes Universitarios</span>
+                </div>
+
+                <span class="form-label">BIENVENIDO A LA COMUNIDAD</span>
+
+                <h2>Crear una cuenta</h2>
+
+                <p class="form-description">
+                    Regístrate para comenzar a explorar los clubes
+                    disponibles en la universidad.
+                </p>
+
+
+                <!-- Mensajes de Flask -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+
+                <form action="{{ url_for('registro') }}"
+                      method="POST">
+
+                    <div class="form-group">
+                        <label for="nombre">Nombre completo</label>
+
+                        <input
+                            type="text"
+                            id="nombre"
+                            name="nombre"
+                            placeholder="Ingresa tu nombre completo"
+                            maxlength="100"
+                            autocomplete="name"
+                            value="{{ request.form.get('nombre', '') }}"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="correo">Correo electrónico</label>
+
+                        <input
+                            type="email"
+                            id="correo"
+                            name="correo"
+                            placeholder="ejemplo@universidad.edu"
+                            maxlength="150"
+                            autocomplete="email"
+                            value="{{ request.form.get('correo', '') }}"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="password">Contraseña</label>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Crea una contraseña"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required
+                        >
+
+                        <span class="input-hint">
+                            Utiliza al menos 8 caracteres.
+                        </span>
+                    </div>
+
+
+                    <button type="submit" class="auth-button">
+                        Crear cuenta
+                        <span>→</span>
+                    </button>
+
+                </form>
+
+
+                <div class="auth-switch">
+                    ¿Ya tienes una cuenta?
+
+                    <a href="{{ url_for('login') }}">
+                        Inicia sesión
+                    </a>
+                </div>
+
+                <div class="form-footer">
+                    Plataforma web de inscripción a clubes universitarios
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
