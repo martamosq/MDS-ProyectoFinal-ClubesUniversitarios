@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi perfil</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-body">
+    <main class="catalog-container">
+        <header>
+            <h1>Mi perfil</h1>
+            <p><strong>Nombre:</strong> {{ session['usuario_nombre'] }}</p>
+            <p><strong>Correo:</strong> {{ session['usuario_correo'] }}</p>
+            <a href="{{ url_for('clubes') }}">Volver al catálogo</a>
+            <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+        </header>
+
+        <!-- Mostrar mensajes sobre la consulta del perfil. -->
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+            {% for categoria, mensaje in mensajes %}
+                <div class="alert">{{ mensaje }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <h2>Mis clubes</h2>
+
+        {% if not error_consulta %}
+            <p>Inscripciones: {{ inscripciones | length }} de 2.</p>
+
+            <section class="club-grid">
+                {% for club in inscripciones %}
+                    <article class="club-card">
+                        <h3>{{ club.nombre }}</h3>
+                        <p>{{ club.descripcion or 'Sin descripción disponible.' }}</p>
+                        <p>
+                            <strong>Horario:</strong>
+                            {{ club.horario or 'No especificado' }}
+                        </p>
+                        <p>
+                            <strong>Lugar:</strong>
+                            {{ club.lugar or 'No especificado' }}
+                        </p>
+                        <a
+                            href="{{ url_for('detalle_club', club_id=club.id) }}"
+                            class="auth-button"
+                        >
+                            Ver detalles
+                        </a>
+                    </article>
+                {% else %}
+                    <p>Todavía no estás inscrito en ningún club.</p>
+                {% endfor %}
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>

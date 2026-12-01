@@ -25,6 +25,22 @@
 
             <h3>Contacto</h3>
             <p>{{ club.contacto or 'No especificado' }}</p>
+            
+            <!-- Formulario para inscribirse en el club. -->
+            <form
+                action="{{ url_for('unirse_club', club_id=club.id) }}"
+                method="post"
+            >
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ session.get('csrf_token', '') }}"
+                >
+
+                <button type="submit" class="auth-button">
+                    Unirse al club
+                </button>
+            </form>
 
             <a href="{{ url_for('clubes') }}" class="auth-button">
                 Volver al catálogo

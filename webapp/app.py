@@ -1,6 +1,7 @@
 import os
 from functools import wraps
 import requests
+import secrets
 
 from flask import (
     Flask, render_template, request, redirect,
@@ -187,6 +188,10 @@ def detalle_club(club_id):
 
         club = respuesta.json()
 
+        # Crear un token para proteger el formulario de inscripción.
+        if "csrf_token" not in session:
+            session["csrf_token"] = secrets.token_urlsafe(32)
+
         return render_template(
             "detalle_club.html",
             club = club
@@ -196,6 +201,91 @@ def detalle_club(club_id):
         app.logger.exception("Error al consultar el detalle del club")
         flash("No fue posible cargar la informacion del club.", "danger")
         return redirect(url_for("clubes"))
+
+
+@app.route("/sesion-actual")
+def sesion_actual():
+    usuario_id = session.get("usuario_id")
+
+    if usuario_id is None:
+        return {"mensaje": "Debe iniciar sesión."}, 401
+
+    return {"usuario_id": usuario_id}
+
+# Enviar a la API la inscripción del usuario que inició sesión.
+@app.route("/clubes/<int:club_id>/unirse", methods=["POST"])
+@login_required
+def unirse_club(club_id):
+    token_recibido = request.form.get("csrf_token", "")
+    token_sesion = session.get("csrf_token", "")
+
+    if not token_sesion or not secrets.compare_digest(
+        token_recibido, token_sesion
+    ):
+        flash("Formulario inválido. Intente nuevamente.", "danger")
+        return redirect(url_for("detalle_club", club_id=club_id))
+
+    nombre_cookie = app.config["SESSION_COOKIE_NAME"]
+
+    try:
+        respuesta = requests.post(
+            f"{API_URL}/clubes/{club_id}/inscripciones",
+            cookies={
+                nombre_cookie: request.cookies.get(nombre_cookie, "")
+            },
+            timeout=10
+        )
+
+        if respuesta.status_code == 201:
+            flash("Te has inscrito al club correctamente.", "success")
+
+        elif respuesta.status_code in (401, 404, 409):
+            mensaje = respuesta.json().get(
+                "detail", "No se pudo realizar la inscripción."
+            )
+            flash(mensaje, "warning")
+
+        else:
+            flash(
+                "No se pudo realizar la inscripción. Intente nuevamente.",
+                "danger"
+            )
+
+    except (requests.RequestException, ValueError):
+        app.logger.exception("Error al solicitar la inscripción.")
+        flash("No fue posible comunicarse con la API.", "danger")
+
+    return redirect(url_for("clubes"))
+
+# Mostrar los datos del usuario y sus clubs.
+@app.route("/perfil")
+@login_required
+def perfil():
+    nombre_cookie = app.config["SESSION_COOKIE_NAME"]
+    inscripciones = []
+    error_consulta = False
+
+    try:
+        respuesta = requests.get(
+            f"{API_URL}/mis-inscripciones",
+            cookies={
+                nombre_cookie: request.cookies.get(nombre_cookie, "")
+            },
+            timeout=10
+        )
+        respuesta.raise_for_status()
+        inscripciones = respuesta.json()
+
+    except (requests.RequestException, ValueError):
+        app.logger.exception("Error al consultar el perfil.")
+        error_consulta = True
+        flash("No fue posible cargar tus inscripciones.", "danger")
+
+    return render_template(
+        "perfil.html",
+        inscripciones=inscripciones,
+        error_consulta=error_consulta
+    )
 
 # Cerrar sesion
 @app.route("/logout")
