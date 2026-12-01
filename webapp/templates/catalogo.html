@@ -15,6 +15,7 @@
             <h1>Clubes universitarios</h1>
             <p>Explora los clubes disponibles en nuestra universidad.</p>
             <p>Bienvenido, {{ session['usuario_nombre'] }}</p>
+            <a href="{{ url_for('perfil') }}">Mi perfil</a>
             <a href="{{ url_for('logout') }}">Cerrar sesión</a>
         </header>
 
